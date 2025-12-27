@@ -7,7 +7,6 @@ using Microsoft.EntityFrameworkCore;
 
 public static class ForeignKey_replace
 {
-    // Возвращает DataGridViewComboBoxColumn для отображения FK в гриде
     public static DataGridViewComboBoxColumn CreateFkColumn(DbContext ctx, Type entityType, PropertyInfo fkProp)
     {
         if (ctx == null || entityType == null || fkProp == null) return null;

@@ -73,6 +73,7 @@ namespace Course_2.SQL
             txtSql.Size = new Size(800, 390);
             txtSql.TabIndex = 0;
             txtSql.WordWrap = false;
+            txtSql.TextChanged += txtSql_TextChanged;
             // 
             // panelTop
             // 

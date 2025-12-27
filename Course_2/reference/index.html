@@ -1,0 +1,101 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>Руководство пользователя — Сервисный центр</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+            color: #222;
+            padding: 24px;
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            color: #0b5;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            color: #036;
+            margin-top: 20px;
+        }
+
+        p {
+            margin: 8px 0;
+        }
+
+        .screenshot {
+            border: 1px solid #ddd;
+            padding: 8px;
+            margin: 12px 0;
+            background: #fafafa;
+        }
+
+        .note {
+            background: #f0f8ff;
+            border-left: 4px solid #88b;
+            padding: 8px;
+            margin: 12px 0;
+        }
+
+        ul {
+            margin: 8px 0 12px 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Руководство пользователя</h1>
+    <h2>Сервисный центр</h2>
+
+    <h2>1. Запуск и авторизация</h2>
+    <p>При открытии программы появляется окно авторизации. В окне отображается логотип и поля для ввода логина и пароля.</p>
+    <div class="screenshot"> 
+    <img src="image/login.png" style="max-width:100%;height:auto;border:1px solid #ccc;"> 
+    </div>
+
+    <h2>2. Доступ по ролям и главное меню</h2>
+    <p>После успешного входа система определяет роль пользователя и формирует меню в соответствии с правами. Для каждой роли пункты меню могут отличаться.</p>
+    <div class="screenshot">
+        <img src="image/table.png" style="max-width:100%;height:auto;border:1px solid #ccc;">
+    </div>
+
+    <h2>3. Выбор таблицы</h2>
+    <p>В меню выберите нужную таблицу (например Заказы, Клиенты, Автомобили). При наведении или выборе подпункта отображается иллюстрация подпункта.</p>
+    <div class="screenshot">
+        <img src="image/entity.png" style="max-width:100%;height:auto;border:1px solid #ccc;">
+    </div>
+
+    <h2>4. Просмотр таблицы</h2>
+    <p>После выбора таблицы откроется окно с таблицей данных. Здесь доступны сортировка, фильтрация и навигация по записям.</p>
+    <div class="screenshot">
+        <img src="image/CRUD.png" style="max-width:100%;height:auto;border:1px solid #ccc;">
+    </div>
+
+    <h2>5. CRUD операции</h2>
+    <p>Для выбранной таблицы доступны стандартные операции:</p>
+    <ul>
+        <li><strong>Create</strong> — добавление новой записи;</li>
+        <li><strong>Read</strong> — просмотр записи;</li>
+        <li><strong>Update</strong> — редактирование записи;</li>
+        <li><strong>Delete</strong> — удаление записи.</li>
+    </ul>
+    <p>Кнопки CRUD расположены над таблицей или в контекстном меню строки.</p>
+
+    <h2>6. Подпункт Документы для SQL запросов</h2>
+    <p>В меню есть подпункт <em>Документы</em>, где можно выполнять произвольные SQL‑запросы (только при наличии прав). Результат запроса отображается в таблице.</p>
+    <div class="screenshot">
+        <img src="image/CRUD.png" style="max-width:100%;height:auto;border:1px solid #ccc;">
+    </div>
+
+    <h2>7. Советы и примечания</h2>
+    <p class="note">Если у вас нет доступа к какому‑то пункту меню — обратитесь к администратору для назначения роли. Перед выполнением SQL‑запросов убедитесь, что вы понимаете последствия изменений в базе.</p>
+
+    <hr>
+    <p>Версия руководства: 1.0</p>
+    <p>Дата создания: автоматически при первом открытии.</p>
+</body>
+</html>

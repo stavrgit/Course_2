@@ -1,41 +1,25 @@
-﻿
-using Course_2.Data;
+﻿using Course_2.Data;
 using Course_2.Models;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel;
-using System.Linq;
-using System.Net;
-using System.Reflection;
-using System.Windows.Forms;
-using Course_2.Tables;
+using ServiceCenter.Login;
+using Course_2.Login;
+using Course_2.Settings;
+using Course_2.Analitics;
 
 namespace Course_2
 {
     public partial class Form1 : Form
     {
         private DbContext _context;
-        private Type _currentEntityType;
-        private BindingSource _bindingSource;
-        private Panel _currentEditPanel;
-        private DataGridView _dataGridView;
-        private Panel _buttonsPanel;
-        private Panel _editPanel;
-        private Panel _contentPanel;
-        private EntityTableManager _tableManager;
-
-
-        // Элементы для редактирования
-        private Dictionary<string, Control> _editControls = new Dictionary<string, Control>();
-        private object _currentEntity;
+        private string _userRole;
+        private string _currentUserName;
 
         public Form1()
         {
             InitializeComponent();
             InitializeDatabase();
-            _tableManager = new EntityTableManager(_context);
+            menuStrip1.Visible = false;
+            ShowLogin();
         }
 
         private void InitializeDatabase()
@@ -44,12 +28,50 @@ namespace Course_2
             _context.Database.EnsureCreated();
         }
 
+        private void ShowLogin()
+        {
+            menuStrip1.Visible = false;
+            var login = new LoginControl();
+            Dock = DockStyle.None;   // не прилипает к краям
+            Anchor = AnchorStyles.None; // не растягивается
+
+
+            // Центрируем внутри panelMain
+            login.Left = (panelMain.ClientSize.Width - login.Width) / 2;
+            login.Top = (panelMain.ClientSize.Height - login.Height) / 2;
+
+            // При изменении размера панели — пересчитываем позицию
+            panelMain.Resize += (s, e) =>
+            {
+                login.Left = (panelMain.ClientSize.Width - login.Width) / 2;
+                login.Top = (panelMain.ClientSize.Height - login.Height) / 2;
+            };
+
+            login.Authenticated += (sender, args) =>
+            {
+                _currentUserName = args.Username;
+                _userRole = args.Role;
+                panelMain.Controls.Clear();
+                menuStrip1.Visible = true;
+                RoleAccess.Apply(_userRole, menuStrip1);
+            };
+            menuStrip1.Refresh();
+            panelMain.Controls.Clear();
+            panelMain.Controls.Add(login);
+        }
+
+
+
+
         private void ShowTable(Type entityType)
         {
-            var control = _tableManager.CreateControl(entityType);
+            var control = new TableControl();
+            control.Initialize(_context, entityType);
+            control.Dock = DockStyle.Fill;
             panelMain.Controls.Clear();
             panelMain.Controls.Add(control);
         }
+
 
         private void городToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -164,15 +186,101 @@ namespace Course_2
             ShowTable(typeof(DiscountCard));
         }
 
-        // MainForm.cs
-        // Предположим, в MainForm есть поле: private readonly DbContext _context;
+        private void банкToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ShowTable(typeof(Bank));
+        }
+
+        private void договорToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ShowTable(typeof(Contract));
+        }
         private void sQLToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            // Очистим основную панель и вставим SqlPanel
             panelMain.Controls.Clear();
 
             var sqlPanel = new Course_2.SQL.SqlPanel(_context) { Dock = DockStyle.Fill };
             panelMain.Controls.Add(sqlPanel);
+        }
+
+        private void настрйокиToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using (var settingsForm = new SettingsForm(this))
+            {
+                settingsForm.ShowDialog();
+            }
+        }
+
+        private void btnExit_Click(object sender, EventArgs e)
+        {
+            panelMain.Controls.Clear();
+            ShowLogin();
+        }
+
+   
+        private AnalyticsControl? _analyticsControl;
+
+        // обработчик меню
+        private void аналитикаToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Удаляем старый контрол и корректно освобождаем ресурсы
+                if (_analyticsControl != null)
+                {
+                    panelMain.Controls.Remove(_analyticsControl);
+                    _analyticsControl.Dispose();
+                    _analyticsControl = null;
+                }
+
+                // Создаём новый контрол (используем конструктор без аргументов)
+                _analyticsControl = new AnalyticsControl()
+                {
+                    Dock = DockStyle.Fill
+                };
+
+                panelMain.Controls.Add(_analyticsControl);
+                _analyticsControl.BringToFront();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Не удалось открыть аналитику: {ex.Message}", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+
+
+
+
+
+        private void руководствоПользователяToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            References.OpenLocalHelp();
+        }
+
+        private void оПрограммеToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            References.OpenProgramOverview();
+        }
+
+        private void сменитьПарольToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+
+            if (string.IsNullOrEmpty(_currentUserName))
+            {
+                MessageBox.Show("Пользователь не авторизован.", "Ошибка", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using (var dlg = new ChangePasswordForm())
+            {
+                dlg.CurrentUsername = _currentUserName; 
+                var result = dlg.ShowDialog(this);
+                if (result == DialogResult.OK)
+                {
+                    MessageBox.Show("Пароль успешно изменён.", "Готово", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
         }
     }
 }

@@ -9,24 +9,18 @@ namespace Course_2.Tables
 {
     public static class Editor
     {
-        // Добавил параметр entityType — нужен для ForeignKeyHelper
         public static Control CreateEditor(PropertyInfo prop, IEnumerable<object> entityList, DbContext ctx, Type entityType)
         {
             var targetType = Nullable.GetUnderlyingType(prop.PropertyType) ?? prop.PropertyType;
-
-            // ID поле — readonly ComboBox
             if (prop.Name.Equals("Id", StringComparison.OrdinalIgnoreCase))
             {
-                return new ComboBox
+                return new TextBox
                 {
                     Width = 200,
                     Name = prop.Name,
-                    DropDownStyle = ComboBoxStyle.DropDownList,
-                    Enabled = false
+                    ReadOnly = true
                 };
             }
-
-            // Внешний ключ — делегируем ForeignKeyHelper (передаём ctx и entityType)
             if (prop.Name.StartsWith("Id") && (targetType == typeof(int) || targetType == typeof(Guid)))
             {
                 var fkEditor = ForeignKey_replace.CreateFkEditor(ctx, entityType, prop);
@@ -36,12 +30,8 @@ namespace Course_2.Tables
                     fkEditor.Name = prop.Name;
                     return fkEditor;
                 }
-
-                // фолбэк: пустой ComboBox, если helper вернул null
                 return new ComboBox { Width = 200, Name = prop.Name, DropDownStyle = ComboBoxStyle.DropDownList };
             }
-
-            // Boolean
             if (targetType == typeof(bool))
             {
                 var cbBool = new ComboBox
@@ -53,8 +43,6 @@ namespace Course_2.Tables
                 cbBool.Items.AddRange(new object[] { true, false });
                 return cbBool;
             }
-
-            // DateTime
             if (targetType == typeof(DateTime))
             {
                 return new DateTimePicker
@@ -64,8 +52,6 @@ namespace Course_2.Tables
                     Format = DateTimePickerFormat.Short
                 };
             }
-
-            // Целые числа
             if (targetType == typeof(int) || targetType == typeof(long) || targetType == typeof(short))
             {
                 return new NumericUpDown
@@ -76,8 +62,6 @@ namespace Course_2.Tables
                     Maximum = decimal.MaxValue
                 };
             }
-
-            // Дробные числа
             if (targetType == typeof(decimal) || targetType == typeof(double) || targetType == typeof(float))
             {
                 return new NumericUpDown
@@ -88,8 +72,6 @@ namespace Course_2.Tables
                     Maximum = decimal.MaxValue
                 };
             }
-
-            // По умолчанию — ComboBox с автодополнением по существующим значениям
             var cb = new ComboBox
             {
                 Width = 200,
@@ -110,9 +92,7 @@ namespace Course_2.Tables
             }
             catch
             {
-                // безопасно игнорируем ошибки чтения значений
             }
-
             return cb;
         }
     }
