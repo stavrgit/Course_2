@@ -24,35 +24,30 @@ namespace Course_2.SQL
 
 
         private void InitUi()
-    {
-        // Настройки редактора (дополнительно к Designer)
-        txtSql.Font = new System.Drawing.Font("Consolas", 10);
-        txtSql.AcceptsTab = true;
-        txtSql.WordWrap = false;
-        txtSql.ScrollBars = ScrollBars.Both;
-
-        // События
-        btnExecute.Click += BtnExecute_Click;
-        btnExport.Click += BtnExport_Click;
-
-        // При выборе пресета подставляем текст в редактор
-        presetQueries.SelectedIndexChanged += (s, e) =>
         {
-            if (presetQueries.SelectedItem != null)
-                txtSql.Text = presetQueries.SelectedItem.ToString();
-        };
-    }
-    private void LoadPresets()
+            txtSql.Font = new Font("Consolas", 10);
+            txtSql.AcceptsTab = true;
+            txtSql.WordWrap = false;
+            txtSql.ScrollBars = ScrollBars.Both;
+            btnExecute.Click += BtnExecute_Click;
+            btnExport.Click += BtnExport_Click;
+            presetQueries.SelectedIndexChanged += (s, e) =>
+            {
+                if (presetQueries.SelectedItem != null)
+                    txtSql.Text = presetQueries.SelectedItem.ToString();
+            };
+        }
+        private void LoadPresets()
         {
             presetQueries.Items.Clear();
             presetQueries.Items.Add("SELECT * FROM City;");
             presetQueries.Items.Add(@"SELECT * FROM orders
-WHERE repair_cost > 1000 AND repair_cost < 1500
-AND EXTRACT (YEAR FROM hire_date) = EXTRACT(YEAR FROM CURRENT_DATE);");
+        WHERE repair_cost > 1000 AND repair_cost < 1500
+        AND EXTRACT (YEAR FROM hire_date) = EXTRACT(YEAR FROM CURRENT_DATE);");
             presetQueries.Items.Add(@"SELECT * FROM product
-WHERE service_life < 3
-OR name LIKE 'A%'
-OR name LIKE '3%';");
+        WHERE service_life < 3
+        OR name LIKE 'A%'
+        OR name LIKE '3%';");
             presetQueries.SelectedIndex = 0;
         }
 
@@ -77,10 +72,9 @@ OR name LIKE '3%';");
             }
 
             btnExecute.Enabled = false;
-            lblStatus.Text = "Выполняется...";
+            lblStatus.Text = "Выполняется";
             try
             {
-                // Выполняем синхронный helper в фоновом потоке
                 var dt = await Task.Run(() => Course_2.SQL.SQLDataTable.ExecuteSqlToDataTable(sql));
                 _lastResult = dt;
                 dgvResults.DataSource = dt;
@@ -138,6 +132,11 @@ OR name LIKE '3%';");
             if (s.Contains(separator) || s.Contains('"') || s.Contains('\n') || s.Contains('\r'))
                 return $"\"{s.Replace("\"", "\"\"")}\"";
             return s;
+        }
+
+        private void txtSql_TextChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }
